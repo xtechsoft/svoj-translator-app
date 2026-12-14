@@ -1,0 +1,284 @@
+﻿<Window x:Class="I18nTranslator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="jep.al / svoj.me Çeviri Aracı" Height="860" Width="1360"
+        MinHeight="560" MinWidth="900"
+        Background="{StaticResource AppBackgroundBrush}"
+        WindowStartupLocation="CenterScreen" FontSize="13"
+        Icon="Assets/app-icon-256.png">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Satır kartı: durum başına yalnız ince sol şerit; kart beyaz kalır (daha sakin görünüm) -->
+        <Style x:Key="RowBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush1}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16,13"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+
+        <Style x:Key="AccentBarStyle" TargetType="Border">
+            <Setter Property="Width" Value="4"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Background" Value="{StaticResource TextMutedBrush}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Missing">
+                    <Setter Property="Background" Value="{StaticResource MissingBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="SameAsEnglish">
+                    <Setter Property="Background" Value="{StaticResource SameBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Translated">
+                    <Setter Property="Background" Value="{StaticResource TranslatedBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="BadgeBorderStyle" TargetType="Border" BasedOn="{StaticResource StatusBadge}">
+            <Setter Property="Background" Value="{StaticResource SameBgBrush}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Missing">
+                    <Setter Property="Background" Value="{StaticResource MissingBgBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Translated">
+                    <Setter Property="Background" Value="{StaticResource TranslatedBgBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="BadgeTextStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource SameBrush}"/>
+            <Setter Property="Text" Value="Muhtemelen çevrilmemiş"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Missing">
+                    <Setter Property="Foreground" Value="{StaticResource MissingBrush}"/>
+                    <Setter Property="Text" Value="Eksik"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Translated">
+                    <Setter Property="Foreground" Value="{StaticResource TranslatedBrush}"/>
+                    <Setter Property="Text" Value="Çevrildi"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- ===================== Üst marka çubuğu ===================== -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource NavyBrush}" Padding="20,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="Assets/xtechsoft-logo.png" Height="26" Stretch="Uniform"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <Border Width="1" Background="#2A3A52" Margin="16,2" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="jep.al / svoj.me Çeviri Aracı" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Text="Yerelleştirme (i18n) JSON düzenleyici" Foreground="#9FB3CC" FontSize="11.5"/>
+                    </StackPanel>
+                </StackPanel>
+                <Button x:Name="BtnAbout" Grid.Column="1" Content="ℹ Hakkında" Style="{StaticResource GhostButton}" Click="BtnAbout_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- ===================== Güncelleme bildirimi ===================== -->
+        <Border x:Name="UpdateBanner" DockPanel.Dock="Top" Background="{StaticResource SameBgBrush}" Padding="20,10" Visibility="Collapsed">
+            <DockPanel>
+                <Button x:Name="BtnUpdateNow" DockPanel.Dock="Right" Content="İndir ve Yeniden Başlat"
+                        Style="{StaticResource PrimaryButton}" Click="BtnUpdateNow_Click"/>
+                <TextBlock x:Name="TxtUpdateInfo" VerticalAlignment="Center" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimaryBrush}"/>
+            </DockPanel>
+        </Border>
+
+        <!-- ===================== Alt bar: kaydet + ilerleme ===================== -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderBrush1}"
+                BorderThickness="0,1,0,0" Padding="24,14">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="BtnSubmit" Content="Gönder" Style="{StaticResource PrimaryButton}" IsEnabled="False"
+                            Margin="0,0,10,0" Click="BtnSubmit_Click" ToolTip="Çeviriyi public repoya gönderir, onay için bir Pull Request açar."/>
+                    <Button x:Name="BtnSave" Content="Yerel Kaydet" Style="{StaticResource SecondaryButton}" IsEnabled="False" Click="BtnSave_Click"/>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtProgress" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold"
+                               Text="Başlamak için önce iki dosyayı da seçin."/>
+                    <Border Height="6" CornerRadius="3" Background="#E7E9EF" Margin="0,7,0,0" Width="340" HorizontalAlignment="Left">
+                        <Border x:Name="ProgressFill" Height="6" CornerRadius="3" Background="{StaticResource AccentGradient}"
+                                HorizontalAlignment="Left" Width="0"/>
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ===================== İçerik ===================== -->
+        <Grid Margin="24,18,24,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Dosya seçiciler -->
+            <Border Grid.Row="0" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderBrush1}"
+                    BorderThickness="1" CornerRadius="12" Padding="18,16" Margin="0,0,0,14">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <RadioButton x:Name="RadioOnline" Content="Çevrimiçi (GitHub)" GroupName="Mode"
+                                     IsChecked="True" Checked="Mode_Changed" Margin="0,0,20,0" VerticalAlignment="Center"/>
+                        <RadioButton x:Name="RadioLocal" Content="Yerel dosyadan aç (gelişmiş)" GroupName="Mode"
+                                     Checked="Mode_Changed" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Çevrimiçi mod: proje + dil seçip public repodan otomatik çeker -->
+                    <StackPanel x:Name="OnlinePanel" Orientation="Horizontal">
+                        <TextBlock Text="Proje:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="CmbProject" Width="170" Margin="0,0,20,0" SelectedIndex="0"
+                                  SelectionChanged="CmbProject_SelectionChanged">
+                            <ComboBoxItem Content="Frontend (site)" Tag="app"/>
+                            <ComboBoxItem Content="Admin Panel" Tag="admin"/>
+                        </ComboBox>
+                        <TextBlock Text="Dil:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="CmbLanguage" Width="170" Margin="0,0,20,0"/>
+                        <Button x:Name="BtnFetch" Content="Çek ve Aç" Style="{StaticResource PrimaryButton}" Click="BtnFetch_Click"/>
+                        <TextBlock x:Name="TxtOnlineStatus" VerticalAlignment="Center" Margin="16,0,0,0"
+                                   Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+
+                    <!-- Yerel mod: eski iki dosya seçici (çevrimdışı / yedek yöntem) -->
+                    <StackPanel x:Name="LocalPanel" Visibility="Collapsed">
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="BtnPickEnglish" Grid.Column="0" Content="1) İngilizce referans dosyası seç…"
+                                    Style="{StaticResource SecondaryButton}" Click="BtnPickEnglish_Click" Margin="0,0,12,0"/>
+                            <TextBlock x:Name="TxtEnglishPath" Grid.Column="1" VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextSecondaryBrush}" Text="(seçilmedi)"
+                                       FontFamily="Consolas" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="BtnPickTarget" Grid.Column="0" Content="2) Çevrilecek dosyayı seç…"
+                                    Style="{StaticResource SecondaryButton}" Click="BtnPickTarget_Click" Margin="0,0,12,0"/>
+                            <TextBlock x:Name="TxtTargetPath" Grid.Column="1" VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextSecondaryBrush}" Text="(seçilmedi)"
+                                       FontFamily="Consolas" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Filtre + arama -->
+            <Grid Grid.Row="1" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <ToggleButton x:Name="ChipAll" Content="Tümü" Style="{StaticResource ChipToggle}" IsChecked="True" Margin="0,0,8,0" Click="FilterChip_Click"/>
+                    <ToggleButton x:Name="ChipMissing" Content="Eksik" Style="{StaticResource ChipToggle}" Margin="0,0,8,0" Click="FilterChip_Click"/>
+                    <ToggleButton x:Name="ChipSame" Content="Muhtemelen çevrilmemiş" Style="{StaticResource ChipToggle}" Margin="0,0,8,0" Click="FilterChip_Click"/>
+                    <ToggleButton x:Name="ChipTranslated" Content="Çevrilmiş" Style="{StaticResource ChipToggle}" Click="FilterChip_Click"/>
+                </StackPanel>
+                <TextBox x:Name="TxtSearch" Grid.Column="1" Width="300" HorizontalAlignment="Right"
+                         Style="{StaticResource SearchBox}" TextChanged="TxtSearch_TextChanged"
+                         ToolTip="Anahtar, İngilizce metin veya çeviri içinde ara…"/>
+            </Grid>
+
+            <!-- Liste / boş durum -->
+            <Grid Grid.Row="2">
+                <StackPanel x:Name="TxtEmptyHint" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="📄" FontSize="40" HorizontalAlignment="Center" Opacity="0.5"/>
+                    <TextBlock Text="Başlamak için önce İngilizce referans dosyasını, sonra çevrilecek dosyayı seçin."
+                               Foreground="{StaticResource TextMutedBrush}" Margin="0,10,0,0" HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <ListBox x:Name="ListRows" BorderThickness="0" Background="Transparent"
+                         ScrollViewer.CanContentScroll="True"
+                         VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Recycling"
+                         VirtualizingPanel.ScrollUnit="Pixel"
+                         HorizontalContentAlignment="Stretch">
+                    <ListBox.Template>
+                        <ControlTemplate TargetType="ListBox">
+                            <ScrollViewer Style="{StaticResource ModernScrollViewer}" CanContentScroll="True" Padding="0,0,10,0">
+                                <ItemsPresenter/>
+                            </ScrollViewer>
+                        </ControlTemplate>
+                    </ListBox.Template>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Focusable" Value="False"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <ContentPresenter/>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource RowBorderStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource AccentBarStyle}" Margin="0,0,14,0"/>
+
+                                    <StackPanel Grid.Column="1">
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding KeyPath}" FontFamily="Consolas" FontSize="11"
+                                                       Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                            <Border Grid.Column="1" Style="{StaticResource BadgeBorderStyle}">
+                                                <TextBlock Style="{StaticResource BadgeTextStyle}"/>
+                                            </Border>
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="20"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding EnglishValue}" TextWrapping="Wrap"
+                                                       Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                            <TextBox Grid.Column="2" Style="{StaticResource EditorBox}"
+                                                     Text="{Binding TargetValue, UpdateSourceTrigger=LostFocus}"/>
+                                        </Grid>
+                                        <TextBlock Margin="0,8,0,0" Foreground="{StaticResource MissingBrush}" FontSize="11.5"
+                                                   Visibility="{Binding HasPlaceholderWarning, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock.Text>
+                                                <MultiBinding StringFormat="⚠ çeviride eksik değişken: {0}">
+                                                    <Binding Path="MissingPlaceholders"/>
+                                                </MultiBinding>
+                                            </TextBlock.Text>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

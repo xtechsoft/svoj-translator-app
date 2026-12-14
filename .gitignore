@@ -1,0 +1,9 @@
+bin/
+obj/
+publish/
+dist/
+configs/
+worker/node_modules/
+worker/.wrangler/
+worker/.dev.vars
+*.user

@@ -1,0 +1,28 @@
+name = "i18n-translator-relay"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+# --- Deploy öncesi doldur (bunlar sır DEĞİL, public repo/branch adları) ---
+[vars]
+GITHUB_OWNER = "xtechsoft"          # public çeviri reposunun organizasyonu/kullanıcısı
+GITHUB_REPO = "svoj-translations"   # public çeviri reposunun adı
+BASE_BRANCH = "main"                # public reponun varsayılan dalı
+
+# --- Gizli değerler: komut satırından ekle, buraya YAZMA ---
+#   npx wrangler secret put GITHUB_TOKEN
+#     -> public repo'da "Contents" ve "Pull requests" yazma izni olan bir
+#        GitHub fine-grained Personal Access Token (yalnızca BU repo'ya scope'lu,
+#        süre sonu (expiration) verilmiş — ör. 90 gün, sonra yenilenir).
+#   npx wrangler secret put APP_KEYS
+#     -> TEK paylaşılan anahtar DEĞİL — kişi başına ayrı anahtar, JSON olarak:
+#          {"k_ayse_8f3a2c": "Ayşe Yılmaz", "k_mehmet_2b91f0": "Mehmet Demir"}
+#        Her personelin kendi config.json'una SADECE kendi anahtarı yazılır.
+#        Biri ayrılırsa/anahtarı sızarsa, o satırı buradan silip yeniden
+#        `wrangler deploy` yapman yeterli — diğerlerini etkilemez. PR'daki
+#        "Gönderen" bilgisi de buradaki isme dayanır, istemci uyduramaz.
+#        Rastgele anahtar üretmek için: `openssl rand -hex 16` (veya PowerShell'de
+#        `[guid]::NewGuid().ToString("N")`).
+#   Gerçek güvenlik sınırı bu anahtarlar DEĞİL — public repodaki branch koruması
+#   ve senin her çeviriyi PR olarak onaylaman. Anahtarlar yalnız "kimin
+#   gönderdiğini" ayırt etmek ve rastgele/otomatik istekleri eleyip gürültüyü
+#   azaltmak için var.

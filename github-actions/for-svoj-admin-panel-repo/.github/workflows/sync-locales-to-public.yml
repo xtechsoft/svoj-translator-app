@@ -1,0 +1,57 @@
+# Bu dosya PRIVATE "xtechsoft/svoj-admin-panel" reposuna gider:
+#   svoj-admin-panel/.github/workflows/sync-locales-to-public.yml
+#
+# svoj-frontend'teki eşleniğiyle (sync-locales-to-public.yml) AYNI mantık,
+# yalnız kaynak klasör ve public repodaki hedef klasör farklı.
+#
+# Gereken repo secret'ı: PUBLIC_REPO_PUSH_TOKEN (bkz. svoj-frontend'teki not).
+
+name: Dil dosyalarını public repoya senkronla
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "src/core/i18n/locales/**"
+  workflow_dispatch: {}
+
+env:
+  PUBLIC_REPO: xtechsoft/svoj-translations # deploy ederken gerçek repo adıyla güncelle
+  PUBLIC_BRANCH: main
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: svoj-admin-panel checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src/core/i18n/locales
+          sparse-checkout-cone-mode: false
+
+      - name: Public repo checkout
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.PUBLIC_REPO }}
+          ref: ${{ env.PUBLIC_BRANCH }}
+          token: ${{ secrets.PUBLIC_REPO_PUSH_TOKEN }}
+          path: public-repo
+
+      - name: Dosyaları kopyala
+        run: |
+          mkdir -p public-repo/admin/locales
+          cp src/core/i18n/locales/*.json public-repo/admin/locales/
+
+      - name: Değişiklik varsa commit + push
+        working-directory: public-repo
+        run: |
+          git config user.name "svoj-admin-panel-sync-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok, atlanıyor."
+            exit 0
+          fi
+          git commit -m "sync: svoj-admin-panel master'dan dil dosyaları güncellendi (${{ github.sha }})"
+          git push origin "${{ env.PUBLIC_BRANCH }}"

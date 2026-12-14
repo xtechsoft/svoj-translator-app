@@ -1,0 +1,65 @@
+# Bu dosya PRIVATE "xtechsoft/svoj-frontend" reposuna gider:
+#   svoj-frontend/.github/workflows/sync-locales-to-public.yml
+#
+# Ne yapar: master'a dil dosyalarını etkileyen bir push geldiğinde, güncel
+# en.json/tr.json/mne.json/sq.json dosyalarını PUBLIC çeviri reposundaki
+# app/locales/ klasörüne otomatik kopyalar (direkt commit — bu yön zaten
+# private'ta review edilmiş içeriği dışarı aynalamak, insan onayı
+# gerektirmez; onay noktası çevirinin GERİ geldiği PR'dır).
+#
+# Gereken repo secret'ı (Settings → Secrets and variables → Actions):
+#   PUBLIC_REPO_PUSH_TOKEN
+#     Public çeviri reposuna SADECE o repo'ya scope'lu, "Contents: write"
+#     izinli bir GitHub fine-grained Personal Access Token. (svoj-admin-panel
+#     reposundaki aynı secret ile aynı token'ı kullanabilirsin, ya da ayrı
+#     oluşturup ayrı ayrı iptal edilebilir olmalarını sağlayabilirsin.)
+
+name: Dil dosyalarını public repoya senkronla
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "src/i18n/locales/**"
+  workflow_dispatch: {}
+
+env:
+  PUBLIC_REPO: xtechsoft/svoj-translations # deploy ederken gerçek repo adıyla güncelle
+  PUBLIC_BRANCH: main
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: svoj-frontend checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src/i18n/locales
+          sparse-checkout-cone-mode: false
+
+      - name: Public repo checkout
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.PUBLIC_REPO }}
+          ref: ${{ env.PUBLIC_BRANCH }}
+          token: ${{ secrets.PUBLIC_REPO_PUSH_TOKEN }}
+          path: public-repo
+
+      - name: Dosyaları kopyala
+        run: |
+          mkdir -p public-repo/app/locales
+          cp src/i18n/locales/*.json public-repo/app/locales/
+
+      - name: Değişiklik varsa commit + push
+        working-directory: public-repo
+        run: |
+          git config user.name "svoj-frontend-sync-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok, atlanıyor."
+            exit 0
+          fi
+          git commit -m "sync: svoj-frontend master'dan dil dosyaları güncellendi (${{ github.sha }})"
+          git push origin "${{ env.PUBLIC_BRANCH }}"

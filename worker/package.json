@@ -1,0 +1,16 @@
+{
+  "name": "i18n-translator-relay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Çeviri Aracı'ndan gelen dosyayı public çeviri reposunda bir branch+PR olarak açan Cloudflare Worker röle servisi.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "latest",
+    "typescript": "^5.6.3",
+    "wrangler": "^4.0.0"
+  }
+}

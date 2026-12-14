@@ -1,0 +1,83 @@
+# Bu dosya PRIVATE "xtechsoft/svoj-frontend" reposuna gider:
+#   svoj-frontend/.github/workflows/sync-translation-from-public.yml
+#
+# Ne yapar: public çeviri reposundaki app/locales/ klasörünü düzenli aralıklarla
+# (ve istersen elle) kontrol eder; svoj-frontend'teki dosyalardan farklıysa
+# burada bir Pull Request açar.
+#
+# ÖNEMLİ — güvenlik: bu workflow HİÇBİR özel secret KULLANMAZ. Public repoyu
+# okumak için zaten kimlik doğrulama gerekmiyor (public); kendi reposuna PR
+# açmak için de GitHub'ın HER çalıştırmada otomatik ürettiği, yalnız BU
+# repo'ya ve yalnız bu iş bitene kadar geçerli olan `GITHUB_TOKEN`'ı kullanır.
+# Yani ortada elle oluşturulup saklanması/iptal edilmesi gereken, başka bir
+# repoya (hele hele public bir repoya) yazma yetkisi olan bir token YOK.
+
+name: Public repodan onaylanan çeviriyi çek
+
+on:
+  schedule:
+    - cron: "*/15 * * * *" # 15 dakikada bir kontrol eder; sıklığı ihtiyacına göre ayarla
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  PUBLIC_REPO: xtechsoft/svoj-translations # deploy ederken gerçek repo adıyla güncelle
+  PUBLIC_BRANCH: main
+  PRIVATE_BASE_BRANCH: master
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: svoj-frontend checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src/i18n/locales
+          sparse-checkout-cone-mode: false
+
+      - name: Public repo checkout (salt okunur, token gerekmez)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.PUBLIC_REPO }}
+          ref: ${{ env.PUBLIC_BRANCH }}
+          sparse-checkout: |
+            app/locales
+          sparse-checkout-cone-mode: false
+          path: public-repo
+
+      - name: Değişiklik var mı kontrol et
+        id: diff
+        run: |
+          cp public-repo/app/locales/*.json src/i18n/locales/
+          git add -A -- src/i18n/locales
+          # git add sonrası staged diff'e bakılır; "git diff" yerine bu kullanılır çünkü
+          # yeni bir dil dosyası (henüz hiç commit edilmemiş) untracked sayılır ve düz
+          # "git diff" bunu GÖRMEZ — yalnız zaten TAKİP EDİLEN dosyalardaki değişikliği
+          # görür, yeni dosya eklenmesini atlar.
+          if git diff --cached --quiet -- src/i18n/locales; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Branch aç, commit'le, PR oluştur
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} # GitHub'ın bu çalıştırmaya özel, otomatik ürettiği token
+        run: |
+          BRANCH="translation-sync/$(date +%Y%m%d-%H%M%S)"
+          git config user.name "svoj-translations-sync-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add src/i18n/locales
+          git commit -m "Çeviri güncellemesi (public repodan senkron)"
+          git push origin "$BRANCH"
+          gh pr create \
+            --base "${{ env.PRIVATE_BASE_BRANCH }}" \
+            --head "$BRANCH" \
+            --title "Çeviri güncellemesi (otomatik senkron)" \
+            --body "Public çeviri reposunda onaylanan bir değişiklik otomatik olarak buraya taşındı. Normal review sürecinden geçirip merge edebilirsin."

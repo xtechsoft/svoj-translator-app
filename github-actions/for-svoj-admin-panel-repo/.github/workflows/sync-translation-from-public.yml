@@ -1,0 +1,72 @@
+# Bu dosya PRIVATE "xtechsoft/svoj-admin-panel" reposuna gider:
+#   svoj-admin-panel/.github/workflows/sync-translation-from-public.yml
+#
+# svoj-frontend'teki eşleniğiyle AYNI mantık ve AYNI güvenlik notu geçerli:
+# bu workflow da HİÇBİR özel secret kullanmaz — yalnız GitHub'ın otomatik
+# ürettiği, bu repoya ve bu çalıştırmaya özel GITHUB_TOKEN'ı kullanır.
+
+name: Public repodan onaylanan çeviriyi çek
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  PUBLIC_REPO: xtechsoft/svoj-translations # deploy ederken gerçek repo adıyla güncelle
+  PUBLIC_BRANCH: main
+  PRIVATE_BASE_BRANCH: master
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: svoj-admin-panel checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src/core/i18n/locales
+          sparse-checkout-cone-mode: false
+
+      - name: Public repo checkout (salt okunur, token gerekmez)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.PUBLIC_REPO }}
+          ref: ${{ env.PUBLIC_BRANCH }}
+          sparse-checkout: |
+            admin/locales
+          sparse-checkout-cone-mode: false
+          path: public-repo
+
+      - name: Değişiklik var mı kontrol et
+        id: diff
+        run: |
+          cp public-repo/admin/locales/*.json src/core/i18n/locales/
+          git add -A -- src/core/i18n/locales
+          if git diff --cached --quiet -- src/core/i18n/locales; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Branch aç, commit'le, PR oluştur
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="translation-sync/$(date +%Y%m%d-%H%M%S)"
+          git config user.name "svoj-translations-sync-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add src/core/i18n/locales
+          git commit -m "Çeviri güncellemesi (public repodan senkron)"
+          git push origin "$BRANCH"
+          gh pr create \
+            --base "${{ env.PRIVATE_BASE_BRANCH }}" \
+            --head "$BRANCH" \
+            --title "Çeviri güncellemesi (otomatik senkron)" \
+            --body "Public çeviri reposunda onaylanan bir değişiklik otomatik olarak buraya taşındı. Normal review sürecinden geçirip merge edebilirsin."

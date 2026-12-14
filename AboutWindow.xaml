@@ -1,0 +1,39 @@
+<Window x:Class="I18nTranslator.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hakkında" Height="460" Width="440"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource AppBackgroundBrush}"
+        Icon="Assets/app-icon-256.png">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource NavyBrush}" Padding="24,28">
+            <Image Source="Assets/xtechsoft-logo.png" Height="40" HorizontalAlignment="Left"
+                   RenderOptions.BitmapScalingMode="HighQuality"/>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource BorderBrush1}" BorderThickness="0,1,0,0" Padding="24,14">
+            <Button Content="Kapat" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Click="BtnClose_Click"/>
+        </Border>
+
+        <StackPanel Margin="24,20">
+            <TextBlock Text="jep.al / svoj.me Çeviri Aracı" FontSize="17" FontWeight="SemiBold"
+                       Foreground="{StaticResource TextPrimaryBrush}"/>
+            <TextBlock x:Name="TxtVersion" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+            <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}"
+                       Text="Frontend ve admin panel yerelleştirme (i18n) JSON dosyalarını, teknik bilgi gerektirmeden düzenlemek için geliştirildi."/>
+
+            <Border Height="1" Background="{StaticResource BorderBrush1}" Margin="0,18"/>
+
+            <TextBlock Text="X Tech Montenegro" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+            <TextBlock Text="Kralja Nikole br. 12, Podgorica, Crna Gora" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,6,0,0"/>
+            <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0">
+                <Hyperlink NavigateUri="https://xtechsoft.com/" RequestNavigate="Hyperlink_RequestNavigate">xtechsoft.com</Hyperlink>
+            </TextBlock>
+            <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0" Text="info@xtechsoft.com"/>
+            <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0" Text="+382 69 206 159"/>
+
+            <TextBlock Margin="0,18,0,0" FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                       Text="© 2026 X Tech Montenegro. Sva prava zadržana."/>
+        </StackPanel>
+    </DockPanel>
+</Window>

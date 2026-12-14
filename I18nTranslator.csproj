@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
+    <AssemblyTitle>X Tech Montenegro Çeviri Aracı</AssemblyTitle>
+    <Product>jep.al / svoj.me Çeviri Aracı</Product>
+    <Company>X Tech Montenegro</Company>
+    <Copyright>© 2026 X Tech Montenegro. Sva prava zadržana.</Copyright>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\xtechsoft-logo.png" />
+    <Resource Include="Assets\app-icon-256.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- config.json her zaman .exe yanında bulunur; deploy sonrası WorkerUrl/AppSharedKey
+         gibi alanlar yeniden derlemeye gerek kalmadan elle düzenlenebilir. -->
+    <Content Include="config.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

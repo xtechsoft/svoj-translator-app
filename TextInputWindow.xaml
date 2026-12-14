@@ -1,0 +1,16 @@
+<Window x:Class="I18nTranslator.TextInputWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Değer gir" Width="420" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource AppBackgroundBrush}"
+        Icon="Assets/app-icon-256.png">
+    <StackPanel Margin="24,20">
+        <TextBlock x:Name="TxtLabel" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+        <TextBox x:Name="TxtInput" Style="{StaticResource SearchBox}" Margin="0,10,0,0" KeyDown="TxtInput_KeyDown"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Vazgeç" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Click="BtnCancel_Click"/>
+            <Button Content="Tamam" Style="{StaticResource PrimaryButton}" Click="BtnOk_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
