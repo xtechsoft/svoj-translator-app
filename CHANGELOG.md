@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## v1.0.2
+- Çeviri ekranındaki düzen dengesizliği düzeltildi: İngilizce metin uzun olduğunda
+  sağdaki çeviri kutusu artık 160px'de kesilmiyor, tam boyuyla büyüyor; metin satır
+  sonuna geldiğinde doğru şekilde alt satıra kayıyor (önceden, sanallaştırılmış
+  listede metin kutuları genişliği sınırsızmış gibi ölçülüyordu).
+
 ## v1.0.1
 - Otomatik güncelleme mekanizmasının ilk canlı testi (işlevsel bir değişiklik yok;
   "Hakkında" ekranındaki sürüm numarası artık güncellemenin gerçekten uygulandığını

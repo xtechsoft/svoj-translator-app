@@ -206,6 +206,7 @@
 
                 <ListBox x:Name="ListRows" BorderThickness="0" Background="Transparent"
                          ScrollViewer.CanContentScroll="True"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          VirtualizingPanel.IsVirtualizing="True"
                          VirtualizingPanel.VirtualizationMode="Recycling"
                          VirtualizingPanel.ScrollUnit="Pixel"
@@ -260,7 +261,7 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{Binding EnglishValue}" TextWrapping="Wrap"
-                                                       Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                                       Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Top"/>
                                             <TextBox Grid.Column="2" Style="{StaticResource EditorBox}"
                                                      Text="{Binding TargetValue, UpdateSourceTrigger=LostFocus}"/>
                                         </Grid>

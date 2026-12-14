@@ -239,8 +239,13 @@
                 <Setter Property="FontSize" Value="13"/>
                 <Setter Property="TextWrapping" Value="Wrap"/>
                 <Setter Property="AcceptsReturn" Value="True"/>
-                <Setter Property="MaxHeight" Value="160"/>
-                <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+                <Setter Property="VerticalAlignment" Value="Top"/>
+                <!-- NOT: Burada MaxHeight yok — İngilizce metin (solda, TextBlock) sınırsız
+                     büyüyebiliyorken bu kutu 160px'de kesilip içeride kaydırma çubuğuna
+                     düşüyordu; uzun çeviri metninin alt kısmı görünmüyordu ve satır boyu
+                     iki taraf arasında dengesiz oluyordu. Artık ikisi de aynı kurala göre
+                     (tam metin, satır kaysın) büyüyor. -->
+                <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="TextBox">
