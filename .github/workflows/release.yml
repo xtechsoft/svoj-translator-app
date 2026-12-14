@@ -1,0 +1,52 @@
+# "v" ile başlayan bir tag push edildiğinde (örn. v1.1.0) çalışır: Windows runner'da
+# uygulamayı derler, tek dosyalık self-contained exe üretir ve bir GitHub Release
+# açıp exe'yi ekler. Uygulamanın kendi güncelleme kontrolü bu Release'lere bakıyor.
+#
+# Yeni sürüm yayınlamak için: git tag v1.1.0 && git push --tags
+# Özel bir secret GEREKMEZ — yalnızca GitHub'ın bu çalıştırmaya özel otomatik
+# ürettiği GITHUB_TOKEN kullanılır (contents: write izniyle, aşağıda tanımlı).
+
+name: Derle ve Release aç
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sürümü tag'ten çıkar
+        id: version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $tag -replace '^v', ''
+          echo "version=$version" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Yayınla (self-contained, tek dosya)
+        run: >
+          dotnet publish -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:Version=${{ steps.version.outputs.version }}
+          -o publish
+
+      - name: exe'yi dağıtım adıyla yeniden adlandır
+        shell: pwsh
+        run: Copy-Item "publish/I18nTranslator.exe" "publish/CeviriAraci.exe"
+
+      - name: Release oluştur
+        uses: softprops/action-gh-release@v2
+        with:
+          files: publish/CeviriAraci.exe
+          generate_release_notes: true
