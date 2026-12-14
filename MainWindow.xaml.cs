@@ -362,10 +362,10 @@ public partial class MainWindow : Window
             return;
         }
 
-        var translated = _allRows.Count(r => r.Status == RowStatus.Translated);
-        var same = _allRows.Count(r => r.Status == RowStatus.SameAsEnglish);
-        var missing = _allRows.Count(r => r.Status == RowStatus.Missing);
-        var total = _allRows.Count;
+        var translated = _allRows.Count(r => !r.IsHidden && r.Status == RowStatus.Translated);
+        var same = _allRows.Count(r => !r.IsHidden && r.Status == RowStatus.SameAsEnglish);
+        var missing = _allRows.Count(r => !r.IsHidden && r.Status == RowStatus.Missing);
+        var total = _allRows.Count(r => !r.IsHidden);
         var pct = total == 0 ? 0 : translated * 100 / total;
 
         TxtProgress.Text = $"Çevrilmiş: {translated}/{total} (%{pct})   ·   Muhtemelen çevrilmemiş: {same}   ·   Eksik: {missing}";
@@ -398,6 +398,11 @@ public partial class MainWindow : Window
         _view.Filter = obj =>
         {
             if (obj is not TranslationRow row) return false;
+
+            // Dosya adı/asset referansı gibi çeviri GEREKTİRMEYEN satırlar (ör. "...file")
+            // hiçbir filtrede/aramada gösterilmez — personele sürekli "çevrilmemiş" gibi
+            // görünüp gürültü yaratıyorlardı, oysa hep İngilizce'yle aynı kalmaları gerekiyor.
+            if (row.IsHidden) return false;
 
             if (statusFilter is not null && row.Status != statusFilter) return false;
 

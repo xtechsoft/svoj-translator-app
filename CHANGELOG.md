@@ -3,8 +3,13 @@
 ## v1.0.2
 - Çeviri ekranındaki düzen dengesizliği düzeltildi: İngilizce metin uzun olduğunda
   sağdaki çeviri kutusu artık 160px'de kesilmiyor, tam boyuyla büyüyor; metin satır
-  sonuna geldiğinde doğru şekilde alt satıra kayıyor (önceden, sanallaştırılmış
-  listede metin kutuları genişliği sınırsızmış gibi ölçülüyordu).
+  sonuna geldiğinde doğru şekilde alt satıra kayıyor. Aynı düzeltme, pencere
+  küçültüldüğünde içeriğin yatay taşıp kaydırma gerektirmesini de çözüyor
+  (önceden, sanallaştırılmış listede metin kutuları genişliği sınırsızmış gibi
+  ölçülüyordu).
+- Dosya adı/asset referansı olan satırlar (ör. "...paymentLogos[0].file") artık
+  hiçbir filtrede/aramada gösterilmiyor ve ilerleme sayaçlarına dahil edilmiyor —
+  bunlar zaten her dilde aynı kalması gereken değerler, çeviri gerektirmiyordu.
 
 ## v1.0.1
 - Otomatik güncelleme mekanizmasının ilk canlı testi (işlevsel bir değişiklik yok;

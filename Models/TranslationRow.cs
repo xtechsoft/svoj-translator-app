@@ -14,8 +14,15 @@ public sealed class TranslationRow : INotifyPropertyChanged
 {
     private static readonly Regex PlaceholderPattern = new(@"\{\{(\w+)\}\}", RegexOptions.Compiled);
 
+    // Anahtarın SON parçası bu isimlerden biriyse (ör. "footer.paymentLogos[0].file") bu bir
+    // çeviri metni değil, dosya adı/asset referansı gibi birebir aynı kalması gereken bir
+    // değerdir — personele hiç gösterilmez (arama dahil), ama Kaydet/Gönder sırasında olduğu
+    // gibi korunmaya devam eder (satır veri modelinden tamamen çıkarılmıyor, yalnız gizleniyor).
+    private static readonly HashSet<string> NonTranslatableKeyNames = new(StringComparer.Ordinal) { "file" };
+
     public string KeyPath { get; }
     public string EnglishValue { get; }
+    public bool IsHidden { get; }
 
     private string _targetValue;
     public string TargetValue
@@ -42,7 +49,14 @@ public sealed class TranslationRow : INotifyPropertyChanged
         EnglishValue = englishValue;
         _existedInTarget = existedInTarget;
         _targetValue = initialTargetValue;
+        IsHidden = NonTranslatableKeyNames.Contains(LastSegment(keyPath));
         RecomputeStatus();
+    }
+
+    private static string LastSegment(string path)
+    {
+        var lastDot = path.LastIndexOf('.');
+        return lastDot >= 0 ? path[(lastDot + 1)..] : path;
     }
 
     private void RecomputeStatus()
