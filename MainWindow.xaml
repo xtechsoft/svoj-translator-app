@@ -97,6 +97,21 @@
             </DockPanel>
         </Border>
 
+        <!-- ===================== config.json eksik/bulunamadı uyarısı ===================== -->
+        <!-- Sessizce Yerel moda düşmek yerine (önceden küçük gri bir yazıydı, fark edilmeden
+             geçmişti ve personel "Gönder" hiç çalışmadan Yerel Kaydet'le devam etmiş) artık
+             göz ardı edilmesi zor, kırmızımsı bir şerit gösteriyoruz. -->
+        <Border x:Name="ConfigMissingBanner" DockPanel.Dock="Top" Background="{StaticResource MissingBgBrush}" Padding="20,12" Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="⚠" FontSize="16" Foreground="{StaticResource MissingBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap">
+                    <Run Text="Çevrimiçi mod çalışmıyor — "/>
+                    <Run Text="config.json bulunamadı."/>
+                    <Run Text=" &quot;Gönder&quot; butonu bu yüzden çalışmaz; bu .exe'yi, yanında config.json dosyası olan orijinal klasöründen çalıştırdığından emin ol."/>
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
         <!-- ===================== Alt bar: kaydet + ilerleme ===================== -->
         <Border DockPanel.Dock="Bottom" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderBrush1}"
                 BorderThickness="0,1,0,0" Padding="24,14">

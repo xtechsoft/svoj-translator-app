@@ -48,6 +48,13 @@ public partial class MainWindow : Window
             RadioOnline.IsEnabled = false;
             RadioLocal.IsChecked = true;
             TxtOnlineStatus.Text = "Çevrimiçi mod henüz yapılandırılmadı (config.json boş) — yerel dosya modunu kullan.";
+
+            // "Dosya hiç bulunamadı" (muhtemelen .exe config.json'undan ayrı taşındı) ile
+            // "dosya var ama henüz doldurulmadı" (deploy öncesi normal durum) farklı — yalnız
+            // İLKİ, personelin fark etmeden Yerel modda kalmasına yol açan, acil müdahale
+            // gerektiren durum olduğu için göze çarpan bir şerit gösteriyoruz.
+            if (!_config.ConfigFileFound)
+                ConfigMissingBanner.Visibility = Visibility.Visible;
         }
         else
         {

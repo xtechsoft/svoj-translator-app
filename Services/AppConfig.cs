@@ -35,24 +35,34 @@ public sealed class AppConfig
         && !string.IsNullOrWhiteSpace(GitHubRepo)
         && !string.IsNullOrWhiteSpace(ApiKey);
 
+    /// <summary>
+    /// config.json dosyası diskte bulundu mu (içeriği boş/yarım olsa bile). false ise .exe
+    /// muhtemelen config.json'undan ayrı bir yere taşınmış — bu, "henüz deploy edilmedi"
+    /// durumundan FARKLI ve personel için daha acil bir uyarı gerektirir (bkz. MainWindow'daki
+    /// ConfigMissingBanner).
+    /// </summary>
+    public bool ConfigFileFound { get; private set; }
+
     public static AppConfig Load()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "config.json");
-        if (!File.Exists(path)) return new AppConfig();
+        if (!File.Exists(path)) return new AppConfig { ConfigFileFound = false };
 
         try
         {
             var json = File.ReadAllText(path);
-            return JsonSerializer.Deserialize<AppConfig>(json, new JsonSerializerOptions
+            var config = JsonSerializer.Deserialize<AppConfig>(json, new JsonSerializerOptions
             {
                 PropertyNameCaseInsensitive = true,
             }) ?? new AppConfig();
+            config.ConfigFileFound = true;
+            return config;
         }
         catch
         {
             // Bozuk/okunamayan config.json uygulamayı çökertmesin — sadece çevrimiçi mod
             // kapalı gibi davranılır, kullanıcı yerel dosya moduna geçebilir.
-            return new AppConfig();
+            return new AppConfig { ConfigFileFound = false };
         }
     }
 }

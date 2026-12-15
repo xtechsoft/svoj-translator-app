@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## v1.0.3
+- `config.json` dosyası bulunamadığında (ör. `.exe` yanlışlıkla ayrı bir yere
+  taşınmışsa) artık göze çarpan, kırmızımsı bir uyarı şeridi gösteriliyor.
+  Önceden bu sessizce Yerel moda düşüyordu ve kolayca fark edilmiyordu —
+  personel "Gönder"in neden çalışmadığını anlamadan Yerel Kaydet'le devam
+  edebiliyordu.
+
 ## v1.0.2
 - Çeviri ekranındaki düzen dengesizliği düzeltildi: İngilizce metin uzun olduğunda
   sağdaki çeviri kutusu artık 160px'de kesilmiyor, tam boyuyla büyüyor; metin satır
